@@ -1,0 +1,39 @@
+class Solution {
+public:
+    int numberWays(vector<vector<int>>& hats) {
+        const int MOD = 1e9 + 7;
+        int n = hats.size();
+
+ 
+        vector<vector<int>> hatToPeople(41);
+        for (int i = 0; i < n; i++) {
+            for (int h : hats[i]) {
+                hatToPeople[h].push_back(i);
+            }
+        }
+
+        int totalMask = (1 << n);
+        vector<int> dp(totalMask, 0);
+        dp[0] = 1;
+
+
+        for (int h = 1; h <= 40; h++) {
+            vector<int> new_dp = dp;
+
+            for (int mask = 0; mask < totalMask; mask++) {
+                if (dp[mask] == 0) continue;
+
+                for (int person : hatToPeople[h]) {
+                    if (!(mask & (1 << person))) {
+                        int newMask = mask | (1 << person);
+                        new_dp[newMask] = (new_dp[newMask] + dp[mask]) % MOD;
+                    }
+                }
+            }
+
+            dp = new_dp;
+        }
+
+        return dp[totalMask - 1];
+    }
+};
